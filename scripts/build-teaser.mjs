@@ -2,7 +2,7 @@
 //
 // Reads the plain files from teaser-src/ (git-ignored):
 //   eye.png      the picture. Cut into strips without any loss.
-//   blink.mp4    the clip played at the end.
+//   blink.mp4    optional: a clip played once at the end. Leave it out for no clip.
 //   teaser.json  { "order": [..7 strip numbers, 1 = top], "hints": [..7], "final": ".." }
 // and writes ONLY encrypted files to public/t/ (c.bin, a1.bin … a7.bin, b.bin).
 // Nothing plain is ever written to disk: the strips exist in memory only.
@@ -148,13 +148,10 @@ function loadText() {
 
 const picture = loadPicture();
 const content = loadText();
-let video = read('blink.mp4');
-let note = '';
-if (!video) {
-  placeholders.push('blink.mp4');
-  video = Buffer.alloc(0);
-  note = '[ PLACEHOLDER: the clip goes here ]';
-}
+// The clip is optional: without it the ending goes from the full picture
+// straight to the last line.
+const video = read('blink.mp4') || Buffer.alloc(0);
+const note = '';
 
 // ---------------------------------------------------------------------------
 // Repeatable randomness
