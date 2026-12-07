@@ -199,6 +199,16 @@ const staticPages = [
     ogDescription: 'Games, videos and socials — everything in one place.',
     noindex: true,
   },
+  {
+    // Unlisted page: out of the index and the sitemap, links not followed,
+    // and no preview picture.
+    path: '/007',
+    title: '???',
+    description: '???',
+    noindex: true,
+    nofollow: true,
+    noImage: true,
+  },
 ];
 
 const schemaFor = {
@@ -317,10 +327,24 @@ export const notFoundMeta = {
 
 const ROBOTS_INDEX = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
 const ROBOTS_NOINDEX = 'noindex,follow';
+const ROBOTS_NONE = 'noindex,nofollow';
 
 // JSON-LD goes inside <script>, where only "</script" and "<!--" can break out.
 export const serializeJsonLd = (nodes) =>
   JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c');
+
+// The preview picture. A page with `noImage` carries none of these.
+export const IMAGE_TAGS = [
+  ['property', 'og:image'],
+  ['property', 'og:image:alt'],
+  ['property', 'og:image:width'],
+  ['property', 'og:image:height'],
+  ['name', 'twitter:image'],
+];
+const imageTags = (image, alt) => {
+  const content = [image, alt, String(OG_SIZE.width), String(OG_SIZE.height), image];
+  return IMAGE_TAGS.map(([k, v], i) => ({ tag: 'meta', attrs: { [k]: v, content: content[i] } }));
+};
 
 /**
  * The tags that go in <head> besides <title>, as plain descriptors so the
@@ -332,24 +356,23 @@ export function headTags(meta) {
   const image = absoluteUrl(meta.ogImage || DEFAULT_IMAGE);
   const ogTitle = meta.ogTitle || meta.title;
   const ogDescription = meta.ogDescription || description;
+  const robots = meta.nofollow ? ROBOTS_NONE : meta.noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX;
+  const card = meta.noImage ? 'summary' : 'summary_large_image';
   const tags = [
     { tag: 'meta', attrs: { name: 'description', content: description } },
-    { tag: 'meta', attrs: { name: 'robots', content: meta.noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX } },
+    { tag: 'meta', attrs: { name: 'robots', content: robots } },
     { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
     { tag: 'meta', attrs: { property: 'og:locale', content: 'en_US' } },
     { tag: 'meta', attrs: { property: 'og:site_name', content: SITE_NAME } },
     { tag: 'meta', attrs: { property: 'og:title', content: ogTitle } },
     { tag: 'meta', attrs: { property: 'og:description', content: ogDescription } },
-    { tag: 'meta', attrs: { property: 'og:image', content: image } },
-    { tag: 'meta', attrs: { property: 'og:image:alt', content: ogTitle } },
-    { tag: 'meta', attrs: { property: 'og:image:width', content: String(OG_SIZE.width) } },
-    { tag: 'meta', attrs: { property: 'og:image:height', content: String(OG_SIZE.height) } },
-    { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+    ...(meta.noImage ? [] : imageTags(image, ogTitle).slice(0, 4)),
+    { tag: 'meta', attrs: { name: 'twitter:card', content: card } },
     { tag: 'meta', attrs: { name: 'twitter:site', content: TWITTER_HANDLE } },
     { tag: 'meta', attrs: { name: 'twitter:creator', content: TWITTER_HANDLE } },
     { tag: 'meta', attrs: { name: 'twitter:title', content: ogTitle } },
     { tag: 'meta', attrs: { name: 'twitter:description', content: ogDescription } },
-    { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
+    ...(meta.noImage ? [] : imageTags(image, ogTitle).slice(4)),
   ];
   if (meta.path) {
     const url = absoluteUrl(meta.path);

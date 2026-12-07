@@ -8,6 +8,7 @@ const tabs = [
   ...games.map((g) => ({ to: g.path, label: g.tabLabel })),
   { to: '/fan-games', label: 'Fan Games' },
   { to: '/about', label: 'About' },
+  { to: '/007', label: '???' },
 ];
 
 export default function Tabs() {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { headTags } from '../data/seo';
+import { IMAGE_TAGS, headTags } from '../data/seo';
 
 const JSON_LD = 'application/ld+json';
 
@@ -34,6 +34,9 @@ export default function useMeta(meta) {
     // Tags a previous route may have set that this one does not use.
     if (!meta.path || meta.noindex) document.head.querySelector('link[rel="canonical"]')?.remove();
     if (!meta.path) document.head.querySelector('meta[property="og:url"]')?.remove();
+    if (meta.noImage) {
+      IMAGE_TAGS.forEach(([k, v]) => document.head.querySelector(`meta[${k}="${v}"]`)?.remove());
+    }
     if (!meta.schema) document.head.querySelector(`script[type="${JSON_LD}"]`)?.remove();
   }, [meta]);
 }

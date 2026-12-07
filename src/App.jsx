@@ -8,6 +8,7 @@ import FanGames from './pages/FanGames';
 import GamePage from './pages/GamePage';
 import Links from './pages/Links';
 import NotFound from './pages/NotFound';
+import Page007 from './pages/Page007';
 import Privacy from './pages/Privacy';
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/links" element={<Links />} />
+        <Route path="/007" element={<Page007 />} />
         {/* Old .html URLs stay working for anything already linked out there. */}
         <Route path="/index.html" element={<Navigate to="/" replace />} />
         {games.map((g) => (

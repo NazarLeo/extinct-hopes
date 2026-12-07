@@ -3,3 +3,8 @@ dist
 .vite
 *.local
 .DS_Store
+
+# Hidden page: plain source files (image, video, text) and anything cut from
+# them. Only the encrypted output in public/t/ may be committed.
+teaser-src/
+teaser-tmp/

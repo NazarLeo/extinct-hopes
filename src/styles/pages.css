@@ -69,3 +69,12 @@
   margin:0 0 20px;word-break:break-all;
 }
 .err-path span{color:var(--ink-4);text-transform:uppercase;margin-right:6px}
+
+/* ---- /007 (the shell only; the rest ships with the page's own chunk) ---- */
+.z7{padding:150px 0 20px;min-height:72vh}
+.z7-h{
+  text-align:center;font-size:12px;letter-spacing:.5em;text-indent:.5em;
+  color:var(--ink-4);margin-bottom:22px;
+}
+.z7-wait{text-align:center;color:var(--ink-4)}
+@media(max-width:860px){.z7{padding-top:140px}.z7-h{margin-bottom:12px}}

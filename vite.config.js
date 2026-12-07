@@ -7,5 +7,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
+    // No source maps: they would hand out readable source for every chunk.
+    sourcemap: false,
   },
 });
